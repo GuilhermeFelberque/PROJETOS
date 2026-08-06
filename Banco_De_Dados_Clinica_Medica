@@ -1,0 +1,48 @@
+-- Criação do banco de dados
+CREATE DATABASE IF NOT EXISTS clinica;
+
+-- Selecionar o banco antes de rodar o restante
+USE clinica;
+
+-- Tabela base (Pessoa) - polimorfismo: Paciente e Medico "estendem" essa tabela
+CREATE TABLE IF NOT EXISTS pessoas (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    nome VARCHAR(150) NOT NULL
+);
+
+-- Tabela de pacientes (liga com pessoas pelo mesmo id)
+CREATE TABLE IF NOT EXISTS pacientes (
+    id BIGINT PRIMARY KEY,
+    cpf VARCHAR(14) NOT NULL UNIQUE,
+    CONSTRAINT fk_paciente_pessoa FOREIGN KEY (id) REFERENCES pessoas(id)
+);
+
+-- Tabela de médicos (liga com pessoas pelo mesmo id)
+CREATE TABLE IF NOT EXISTS medicos (
+    id BIGINT PRIMARY KEY,
+    crm VARCHAR(20) NOT NULL UNIQUE,
+    especialidade VARCHAR(50) NOT NULL,
+    CONSTRAINT fk_medico_pessoa FOREIGN KEY (id) REFERENCES pessoas(id)
+);
+
+-- Tabela de consultas (agenda) - liga paciente + médico + data/horário
+CREATE TABLE IF NOT EXISTS consultas (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    paciente_id BIGINT NOT NULL,
+    medico_id BIGINT NOT NULL,
+    data DATE NOT NULL,
+    horario TIME NOT NULL,
+    status VARCHAR(20) NOT NULL,
+    CONSTRAINT fk_consulta_paciente FOREIGN KEY (paciente_id) REFERENCES pacientes(id),
+    CONSTRAINT fk_consulta_medico FOREIGN KEY (medico_id) REFERENCES medicos(id)
+);
+
+-- Tabela de prontuários - liga 1-para-1 com uma consulta
+CREATE TABLE IF NOT EXISTS prontuarios (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    consulta_id BIGINT NOT NULL UNIQUE,
+    anotacoes TEXT,
+    diagnostico TEXT,
+    data_registro DATETIME NOT NULL,
+    CONSTRAINT fk_prontuario_consulta FOREIGN KEY (consulta_id) REFERENCES consultas(id)
+);
